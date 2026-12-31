@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Top KPI Summary Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <h4>Available Produce (Filtered)</h4>
+        <p>{{ "{:,.0f}".format(total_open_kg) }} kg</p>
+    </div>
+    <div class="stat-card">
+        <h4>Active Listings Shown</h4>
+        <p>{{ listings|length }}</p>
+    </div>
+    <div class="stat-card">
+        <h4>Registered Farmers</h4>
+        <p>{{ total_farmers }}</p>
+    </div>
+    <div class="stat-card">
+        <h4>Languages & Coverage</h4>
+        <p>4 Langs · 13 Units</p>
+    </div>
+</div>
+
+<!-- Main Harvest Listings & Filter Bar -->
+<div class="card">
+    <h3>Live Farmer Harvest Listings (West Nile Sub-Region)</h3>
+
+    <form method="GET" action="{{ url_for('dashboard.index') }}" class="filter-bar">
+        <select name="crop">
+            <option value="">All 7 Crops</option>
+            {% for c in crops %}
+                <option value="{{ c }}" {% if selected_crop == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="location">
+            <option value="">All West Nile Locations (13)</option>
+            {% for loc in locations %}
+                <option value="{{ loc }}" {% if selected_location == loc %}selected{% endif %}>{{ loc }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="status">
+            <option value="">All Statuses</option>
+            <option value="OPEN" {% if selected_status == 'OPEN' %}selected{% endif %}>OPEN</option>
+            <option value="MATCHED" {% if selected_status == 'MATCHED' %}selected{% endif %}>MATCHED</option>
+            <option value="SOLD" {% if selected_status == 'SOLD' %}selected{% endif %}>SOLD</option>
+        </select>
+
+        <button type="submit">Filter Listings</button>
+        <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline">Reset</a>
+        <a href="{{ url_for('dashboard.export_csv', crop=selected_crop, location=selected_location, status=selected_status) }}" class="btn btn-secondary">Export CSV</a>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Farmer Phone</th>
+                <th>District / City</th>
+                <th>Crop</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Buyer Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in listings %}
+            <tr>
+                <td>{{ item.farmer.phone_number }}</td>
+                <td><strong>{{ item.farmer.location }}</strong></td>
+                <td>{{ item.crop_type }}</td>
+                <td><strong>{{ "{:,.0f}".format(item.quantity_kg) }} kg</strong></td>
+                <td><span class="badge badge-{{ item.status.lower() }}">{{ item.status }}</span></td>
+                <td>
+                    {% if item.status != 'SOLD' %}
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <form action="{{ url_for('dashboard.send_offer', listing_id=item.id) }}" method="POST" style="display:flex; gap:5px;">
+                            <input type="text" name="buyer_name" placeholder="Buyer / Mill Name" style="width:130px;" required>
+                            <input type="number" name="offer_price" placeholder="UGX/kg" style="width:85px;" required>
+                            <button type="submit">Send SMS Offer</button>
+                        </form>
+                        {% if item.status == 'MATCHED' %}
+                        <form action="{{ url_for('dashboard.mark_sold', listing_id=item.id) }}" method="POST">
+                            <button type="submit" class="btn-secondary">Mark Sold</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                        <span style="color:#6b7280; font-size:0.85rem;">Transaction Completed</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center; color:#6b7280;">No harvest listings match your filter.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Bottom Split: Arua Daily Price Manager & 4-Language USSD Pitch Simulator -->
+<div class="grid-2">
+    <div class="card">
+        <h3>Arua Reference Market Rates (Editable)</h3>
+        <table>
+            <thead><tr><th>Crop</th><th>Current Rate (UGX/kg)</th><th>Update</th></tr></thead>
+            <tbody>
+                {% for p in prices %}
+                <tr>
+                    <td>{{ p.crop_type }}</td>
+                    <td><strong>{{ "{:,}".format(p.price_ugx_per_kg) }}</strong></td>
+                    <td>
+                        <form action="{{ url_for('dashboard.update_price', price_id=p.id) }}" method="POST" style="display:flex; gap:5px;">
+                            <input type="number" name="price_ugx_per_kg" value="{{ p.price_ugx_per_kg }}" style="width:95px;" required>
+                            <button type="submit" class="btn-outline">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Live Pitch USSD Simulator (*384*123#)</h3>
+        <p style="font-size:0.88rem; color:#4b5563;">Demo all 4 West Nile languages live during your PAIS pitch:</p>
+        <div class="phone-box">
+            <form action="{{ url_for('dashboard.simulate_ussd') }}" method="POST" style="display:flex; flex-direction:column; gap:10px;">
+                <label>Farmer Phone Number:</label>
+                <input type="text" name="phone" value="0772888999" required>
+                <label>USSD Input Chain (<code>[Lang]*[Action]*[Crop]*[Kg]*[Loc]</code>):</label>
+                <input type="text" name="ussd_text" placeholder="Leave blank for Language Menu, or paste below">
+                <button type="submit">Dial *384*123#</button>
+            </form>
+        </div>
+        <ul style="font-size:0.82rem; color:#4b5563; margin-top:0.8rem; padding-left:1.2rem;">
+            <li><code>[blank]</code> — Open 4-Language Selection Screen</li>
+            <li><code>1*1*2*300*1</code> — <strong>English:</strong> 300kg Simsim in Arua City</li>
+            <li><code>2*1*1*500*6</code> — <strong>Lugbara'ti:</strong> 500kg Cassava in Terego District</li>
+            <li><code>3*1*4*200*0*10</code> — <strong>Aluru:</strong> 200kg Arabica Coffee in Zombo District</li>
+            <li><code>4*1*7*350*0*11</code> — <strong>Madi'ti:</strong> 350kg Shea Nuts in Adjumani District</li>
+        </ul>
+    </div>
+</div>
+
+{% endblock %}
