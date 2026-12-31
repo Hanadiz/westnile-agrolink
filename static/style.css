@@ -1,0 +1,26 @@
+body { font-family: system-ui, -apple-system, sans-serif; background: #f3f6f4; color: #1f2933; margin: 0; }
+header { background: #14532d; color: #fff; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+.container { max-width: 1180px; margin: 1.5rem auto; padding: 0 1rem; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.stat-card { background: #fff; padding: 1.1rem 1.4rem; border-radius: 8px; border-left: 4px solid #16a34a; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+.stat-card h4 { margin: 0; font-size: 0.8rem; text-transform: uppercase; color: #6b7280; }
+.stat-card p { margin: 0.4rem 0 0; font-size: 1.5rem; font-weight: 700; color: #14532d; }
+.grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.5rem; }
+@media (max-width: 850px) { .grid-2 { grid-template-columns: 1fr; } }
+.card { background: #fff; border-radius: 8px; padding: 1.4rem; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 1.5rem; }
+.card h3 { margin-top: 0; color: #14532d; }
+.filter-bar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; background: #f9fafb; padding: 0.8rem; border-radius: 6px; }
+select, input { padding: 0.45rem 0.6rem; border: 1px solid #d1d5db; border-radius: 4px; font-size: 0.9rem; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.7rem; border-bottom: 1px solid #e5e7eb; font-size: 0.92rem; }
+th { background: #f9fafb; font-size: 0.8rem; text-transform: uppercase; color: #4b5563; }
+.badge { padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.badge-open { background: #dcfce7; color: #166534; }
+.badge-matched { background: #fef3c7; color: #92400e; }
+.badge-sold { background: #e5e7eb; color: #374151; }
+button, .btn { background: #166534; color: #fff; border: none; padding: 0.45rem 0.85rem; border-radius: 4px; cursor: pointer; font-size: 0.88rem; text-decoration: none; display: inline-block; }
+button:hover, .btn:hover { background: #14532d; }
+.btn-secondary { background: #4b5563; }
+.btn-outline { background: #fff; color: #166534; border: 1px solid #166534; }
+.alert { background: #ecfdf5; border-left: 4px solid #16a34a; padding: 0.85rem 1rem; margin-bottom: 1rem; border-radius: 4px; white-space: pre-line; }
+.phone-box { background: #111827; color: #a7f3d0; padding: 1rem; border-radius: 8px; font-family: monospace; }
